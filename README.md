@@ -5,7 +5,9 @@ A Progressive Web Application (PWA) serving as the official peer-to-peer marketp
 ## Project Structure
 
 - `frontend/` - Next.js application (React, TypeScript, Tailwind CSS)
-- `backend/` - Node.js/Express API server with MongoDB
+- `backend/` - Django REST API server with SQLite database
+- `backend/bazaar_backend/` - Django project settings
+- `backend/api/` - API app with endpoints
 
 ## Setup
 
@@ -19,22 +21,26 @@ npm run dev
 ### Backend
 ```bash
 cd backend
-npm install
-npm start
+# Install Python packages (if not already)
+pip install django djangorestframework django-cors-headers
+# Run migrations
+python manage.py migrate
+# Start server
+python manage.py runserver
 ```
 
 ### Database
-Optional: Set up MongoDB and add MONGODB_URI to backend/.env
+SQLite is used by default (no additional setup needed for Checkpoint 1).
 
 ## Checkpoint 1
 - Basic Frontend: Simple landing page
-- Basic Backend: Express server with health check
+- Basic Backend: Django REST API with health check
 - Git Repo: Initialized
-- Database Connection: Optional (commented out)
+- Database Connection: SQLite (built-in)
 
 ## Tech Stack
 - Frontend: Next.js, React, TypeScript, Tailwind CSS
-- Backend: Node.js, Express.js
-- Database: MongoDB (Mongoose)
-- Real-time: (Future) Socket.io
+- Backend: Django, Django REST Framework
+- Database: SQLite (default), PostgreSQL (future)
+- Real-time: (Future) Django Channels
 - Storage: (Future) Cloudinary/AWS S3
