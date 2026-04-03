@@ -38,7 +38,7 @@ SQLite is used by default (no additional setup needed for Checkpoint 1).
 - Backend: Django REST API with health check, item listing, item detail, item create endpoints
 - Database: SQLite pre-seeded with 17 sample items
 - Run Script: `run_project.bat` launches backend + frontend + auto-opening URLs
-- Visit: `http://localhost:3001`, `http://localhost:8000/api/health/`, `http://localhost:8000/api/items/`
+- Visit: `http://localhost:3000`,`http://localhost:3001` `http://localhost:8000/api/health/`, `http://localhost:8000/api/items/`
 - Git Repo: pushed to https://github.com/mayankdahotre/HackRush-2026-1A-Bazaar-IITGN
 
 ## Tech Stack
