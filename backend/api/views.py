@@ -18,8 +18,15 @@ def health_check(request):
         'timestamp': timezone.now()
     })
 
-@api_view(['GET'])
+@api_view(['GET', 'POST'])
 def get_items(request):
+    if request.method == 'POST':
+        serializer = ItemSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)
+
     category = request.GET.get('category')
     search = request.GET.get('search')
 
@@ -33,3 +40,12 @@ def get_items(request):
 
     serializer = ItemSerializer(items, many=True)
     return Response(serializer.data)
+
+@api_view(['GET'])
+def get_item_detail(request, pk):
+    try:
+        item = Item.objects.get(pk=pk)
+        serializer = ItemSerializer(item)
+        return Response(serializer.data)
+    except Item.DoesNotExist:
+        return Response({'error': 'Item not found'}, status=404)

@@ -1,14 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function Home() {
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [loading, setLoading] = useState(true);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [newItem, setNewItem] = useState({
+    title: '',
+    category: 'Electronics',
+    price: '',
+    location: '',
+    description: ''
+  });
 
   const categories = ['Electronics', 'Books', 'Cycles', 'Hostel Gear'];
+  const listingsRef = useRef(null);
 
   useEffect(() => {
     fetchItems();
@@ -35,6 +46,47 @@ export default function Home() {
     return `₹${parseFloat(price).toLocaleString('en-IN')}`;
   };
 
+  const handleAddItem = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:8000/api/items/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newItem),
+      });
+      if (response.ok) {
+        setNewItem({
+          title: '',
+          category: 'Electronics',
+          price: '',
+          location: '',
+          description: ''
+        });
+        setShowAddForm(false);
+        fetchItems(); // Refresh the list
+      }
+    } catch (error) {
+      console.error('Error adding item:', error);
+    }
+  };
+
+  const handleViewDetails = async (itemId) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/items/${itemId}/`);
+      const data = await response.json();
+      setSelectedItem(data);
+      setShowModal(true);
+    } catch (error) {
+      console.error('Error fetching item details:', error);
+    }
+  };
+
+  const scrollToListings = () => {
+    listingsRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-blue-50">
       {/* Header */}
@@ -47,8 +99,8 @@ export default function Home() {
             </div>
             <nav className="hidden md:flex space-x-8">
               <a href="#" className="text-gray-700 hover:text-orange-600 font-medium">Home</a>
-              <a href="#" className="text-gray-700 hover:text-orange-600 font-medium">Browse</a>
-              <a href="#" className="text-gray-700 hover:text-orange-600 font-medium">Sell</a>
+              <a href="#" onClick={scrollToListings} className="text-gray-700 hover:text-orange-600 font-medium cursor-pointer">Browse</a>
+              <a href="#" onClick={() => setShowAddForm(true)} className="text-gray-700 hover:text-orange-600 font-medium cursor-pointer">Sell</a>
               <a href="#" className="text-gray-700 hover:text-orange-600 font-medium">Account</a>
             </nav>
           </div>
@@ -114,7 +166,7 @@ export default function Home() {
         </div>
 
         {/* Featured Listings */}
-        <section>
+        <section ref={listingsRef}>
           <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">
             {selectedCategory ? `${selectedCategory} Listings` : 'All Listings'} ({items.length})
           </h3>
@@ -139,7 +191,10 @@ export default function Home() {
                   <p className="text-lg font-bold text-orange-600 mb-2">{formatPrice(item.price)}</p>
                   <p className="text-xs text-gray-500 mb-2">{item.location}</p>
                   <p className="text-sm text-gray-700 mb-4 line-clamp-2">{item.description}</p>
-                  <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                  <button
+                    onClick={() => handleViewDetails(item.id)}
+                    className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                  >
                     View Details
                   </button>
                 </div>
@@ -156,16 +211,126 @@ export default function Home() {
               Join thousands of IITGN students in our trusted marketplace.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="px-6 py-3 bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors font-medium">
+              <button
+                onClick={() => setShowAddForm(true)}
+                className="px-6 py-3 bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors font-medium"
+              >
                 Start Selling
               </button>
-              <button className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium">
+              <button
+                onClick={scrollToListings}
+                className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+              >
                 Browse Items
               </button>
             </div>
           </div>
         </section>
       </main>
+
+      {/* Add Item Modal */}
+      {showAddForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold mb-4">Add New Item</h3>
+            <form onSubmit={handleAddItem}>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                <input
+                  type="text"
+                  value={newItem.title}
+                  onChange={(e) => setNewItem({...newItem, title: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select
+                  value={newItem.category}
+                  onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                >
+                  {categories.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Price (₹)</label>
+                <input
+                  type="number"
+                  value={newItem.price}
+                  onChange={(e) => setNewItem({...newItem, price: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                <input
+                  type="text"
+                  value={newItem.location}
+                  onChange={(e) => setNewItem({...newItem, location: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea
+                  value={newItem.description}
+                  onChange={(e) => setNewItem({...newItem, description: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  rows="3"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700"
+                >
+                  Add Item
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddForm(false)}
+                  className="flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Item Details Modal */}
+      {showModal && selectedItem && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold mb-4">{selectedItem.title}</h3>
+            <div className="space-y-2 mb-4">
+              <p><strong>Category:</strong> {selectedItem.category}</p>
+              <p><strong>Price:</strong> {formatPrice(selectedItem.price)}</p>
+              <p><strong>Location:</strong> {selectedItem.location}</p>
+              <p><strong>Description:</strong> {selectedItem.description}</p>
+              <p><strong>Listed:</strong> {new Date(selectedItem.created_at).toLocaleDateString()}</p>
+            </div>
+            <div className="flex gap-2">
+              <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                Contact Seller
+              </button>
+              <button
+                onClick={() => setShowModal(false)}
+                className="flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="bg-gray-800 text-white mt-12">
@@ -175,7 +340,7 @@ export default function Home() {
               © 2026 Bazaar@IITGN - The Community Exchange
             </p>
             <p className="text-sm text-gray-500 mt-2">
-              Checkpoint 1: Functional Web App with API Integration
+              Checkpoint 1: Fully Functional Web App with API Integration
             </p>
           </div>
         </div>
