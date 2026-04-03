@@ -34,9 +34,12 @@ SQLite is used by default (no additional setup needed for Checkpoint 1).
 
 ## Checkpoint 1
 - Basic Frontend: Enhanced landing page with navigation, search, categories, and sample listings
-- Basic Backend: Django REST API with health check
-- Git Repo: Initialized
-- Database Connection: SQLite (built-in)
+- Full Functionality: Real API integration, item creation, detail modal, category filter, responsive UI
+- Backend: Django REST API with health check, item listing, item detail, item create endpoints
+- Database: SQLite pre-seeded with 17 sample items
+- Run Script: `run_project.bat` launches backend + frontend + auto-opening URLs
+- Visit: `http://localhost:3001`, `http://localhost:8000/api/health/`, `http://localhost:8000/api/items/`
+- Git Repo: pushed to https://github.com/mayankdahotre/HackRush-2026-1A-Bazaar-IITGN
 
 ## Tech Stack
 - Frontend: Next.js, React, TypeScript, Tailwind CSS
