@@ -2,6 +2,8 @@ from django.shortcuts import render
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.utils import timezone
+from .models import Item
+from .serializers import ItemSerializer
 
 # Create your views here.
 
@@ -15,3 +17,19 @@ def health_check(request):
         'status': 'OK',
         'timestamp': timezone.now()
     })
+
+@api_view(['GET'])
+def get_items(request):
+    category = request.GET.get('category')
+    search = request.GET.get('search')
+
+    items = Item.objects.all()
+
+    if category:
+        items = items.filter(category=category)
+
+    if search:
+        items = items.filter(title__icontains=search)
+
+    serializer = ItemSerializer(items, many=True)
+    return Response(serializer.data)

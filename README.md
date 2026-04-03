@@ -33,7 +33,7 @@ python manage.py runserver
 SQLite is used by default (no additional setup needed for Checkpoint 1).
 
 ## Checkpoint 1
-- Basic Frontend: Simple landing page
+- Basic Frontend: Enhanced landing page with navigation, search, categories, and sample listings
 - Basic Backend: Django REST API with health check
 - Git Repo: Initialized
 - Database Connection: SQLite (built-in)
